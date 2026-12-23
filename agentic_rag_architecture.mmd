@@ -1,0 +1,75 @@
+flowchart TB
+    U["User"]
+    CLI["main.py CLI"]
+    U --> CLI
+
+    subgraph ING["1. Document Ingestion"]
+        direction LR
+        RAW["Raw Documents\nPDF / TXT / MD / CSV / DOCX"]
+        LOAD["Document Loader"]
+        CHUNK["Recursive Chunking"]
+        FINGER["Content + Config\nFingerprint"]
+        DENSE["Dense Embeddings\nHugging Face"]
+        BM25["Sparse Encoder\nBM25"]
+        UPLOAD["Pinecone Upload\n64-Vector Batches"]
+        NS["Versioned Namespace"]
+        MAN["Active Corpus Manifest\nNamespace + BM25 Path"]
+
+        RAW --> LOAD --> CHUNK
+        CHUNK --> DENSE
+        CHUNK --> BM25
+        DENSE --> UPLOAD
+        BM25 --> UPLOAD
+        UPLOAD --> NS
+        UPLOAD --> MAN
+        FINGER --> UPLOAD
+    end
+
+    CLI --> RAW
+
+    subgraph ANSWER["2. Question Answering"]
+        direction LR
+        QUERY["User Question"]
+        HYBRID["Hybrid Retriever\nDense + Sparse Search"]
+        PINE["Pinecone Index"]
+        DOCS["Top Candidate Chunks"]
+        RERANK["Cross-Encoder Reranker"]
+        CONTEXT["Top 3 Evidence Chunks"]
+        GROQ["Groq Generator"]
+        RESULT["Cited Answer"]
+
+        CLI --> QUERY
+        QUERY --> HYBRID
+        MAN --> HYBRID
+        NS --> PINE
+        PINE --> HYBRID
+        HYBRID --> DOCS --> RERANK --> CONTEXT --> GROQ --> RESULT
+        RESULT --> U
+    end
+
+    subgraph AGENT["3. Optional LangGraph Agent"]
+        direction LR
+        ROUTE["Route Question"]
+        CONV["Normal Conversation"]
+        RETRY["Retrieve + Rerank"]
+        CHECK["Is Local Context Sufficient?"]
+        REWRITE["Rewrite Query"]
+        WEB["Tavily Web Search"]
+        GRADE["Grade Web Evidence"]
+        AGGEN["Generate Answer"]
+        STOP["Insufficient Context Response"]
+
+        QUERY -.-> ROUTE
+        ROUTE -->|"General question"| CONV
+        ROUTE -->|"Document question"| RETRY
+        RETRY --> CHECK
+        CHECK -->|"Yes"| AGGEN
+        CHECK -->|"No - retries remain"| REWRITE --> RETRY
+        CHECK -->|"No - retries exhausted"| WEB --> GRADE
+        GRADE -->|"Sufficient"| AGGEN
+        GRADE -->|"Insufficient"| STOP
+    end
+
+    style ING fill:#edf7ff,stroke:#2a72b8,stroke-width:2px
+    style ANSWER fill:#f1fff3,stroke:#238636,stroke-width:2px
+    style AGENT fill:#fff7e8,stroke:#b46a00,stroke-width:2px
