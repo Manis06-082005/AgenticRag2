@@ -76,6 +76,15 @@ python main.py
 The interactive application asks for repeated questions and accepts `exit` to
 quit.
 
+Launch the web chat interface with Streamlit:
+
+```powershell
+streamlit run app/app.py
+```
+
+The web interface uses the same LangGraph agent and local corpus as the
+interactive CLI.
+
 ## Tests
 
 Run the test suite with:

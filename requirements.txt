@@ -10,5 +10,7 @@ langchain-tavily==0.2.18
 pinecone==7.3.0
 pinecone-text
 sentence-transformers==6.0.0
+pymupdf>=2.3
+streamlit>=1.40,<2
 beautifulsoup4==4.15.0
 python-dotenv==1.2.3
