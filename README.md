@@ -64,8 +64,17 @@ If no question is supplied, the application uses its default question. Before
 answering, it checks whether the source documents or relevant ingestion
 settings have changed and updates the active corpus when needed.
 
-The command-line entry point uses the local document corpus and does not invoke
-the LangGraph web-search fallback.
+The default direct command-line entry point uses the local document corpus and
+does not invoke the LangGraph web-search fallback.
+
+To use the interactive LangGraph agent instead:
+
+```powershell
+python main.py
+```
+
+The interactive application asks for repeated questions and accepts `exit` to
+quit.
 
 ## Tests
 
